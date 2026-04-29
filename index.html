@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSC Ultimate App</title>
+<style>
+body { font-family: Arial; margin:0; background:black; color:white; }
+body::before {
+ content:"";
+ background:url('https://wallpapercave.com/wp/wp10487161.jpg') center/cover;
+ opacity:0.15; position:fixed; top:0; left:0; right:0; bottom:0; z-index:-1;
+}
+header { text-align:center; padding:20px; background:linear-gradient(90deg,#7c3aed,#000); }
+.container { padding:20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
+.card { background:rgba(30,41,59,0.8); padding:15px; border-radius:12px; backdrop-filter:blur(10px); }
+.task-item { display:flex; justify-content:space-between; padding:10px; margin:5px 0; background:rgba(255,255,255,0.05); border-radius:8px; }
+button { padding:10px; margin-top:10px; width:100%; border:none; background:#7c3aed; color:white; border-radius:5px; }
+.progress-bar { height:10px; background:#333; border-radius:5px; overflow:hidden; }
+.progress { height:10px; background:#7c3aed; width:0%; }
+footer { text-align:center; padding:20px; font-size:20px; letter-spacing:5px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚔️ SSC RPG SYSTEM</h1>
+<p>Discipline = Power</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Daily Tasks</h2>
+<div class="task-item"><span>Prayer</span><input type="checkbox" class="task"></div>
+<div class="task-item"><span>Workout</span><input type="checkbox" class="task"></div>
+<div class="task-item"><span>SSC Morning</span><input type="checkbox" class="task"></div>
+<div class="task-item"><span>College Focus</span><input type="checkbox" class="task"></div>
+<div class="task-item"><span>College Revision</span><input type="checkbox" class="task"></div>
+<div class="task-item"><span>SSC Evening</span><input type="checkbox" class="task"></div>
+<div class="task-item"><span>Stretching</span><input type="checkbox" class="task"></div>
+<div class="task-item"><span>Revision</span><input type="checkbox" class="task"></div>
+<div class="task-item"><span>Sleep</span><input type="checkbox" class="task"></div>
+<button onclick="completeDay()">Complete Day</button>
+</div>
+
+<div class="card">
+<h2>⚡ XP & Level</h2>
+<p>Level: <span id="level">1</span></p>
+<p>XP: <span id="xp">0</span>/100</p>
+<div class="progress-bar"><div class="progress" id="progress"></div></div>
+</div>
+
+<div class="card">
+<h2>🔥 Streak</h2>
+<p id="streak">0 Days</p>
+</div>
+
+<div class="card">
+<h2>🏆 Rank</h2>
+<p id="rank">E Rank</p>
+</div>
+
+<div class="card">
+<h2>🧟 Boss Fight (Weekly)</h2>
+<p>Boss HP: <span id="boss">35</span></p>
+<p id="bossStatus"></p>
+</div>
+
+</div>
+
+<footer>DISCIPLINE</footer>
+
+<script>
+function completeDay(){
+ let tasks=document.querySelectorAll('.task');
+ let completed=0;
+ tasks.forEach(t=>{ if(t.checked) completed++; });
+
+ let today=new Date().toDateString();
+ let last=localStorage.getItem('last');
+
+ // penalty
+ if(last && last!==today){
+   let yesterday=new Date();
+   yesterday.setDate(yesterday.getDate()-1);
+   if(last!==yesterday.toDateString()){
+     localStorage.setItem('streak',0);
+     let xp=parseInt(localStorage.getItem('xp'))||0;
+     xp=Math.max(0,xp-20);
+     localStorage.setItem('xp',xp);
+   }
+ }
+
+ // XP system
+ let xp=parseInt(localStorage.getItem('xp'))||0;
+ xp+=completed*10;
+ let level=parseInt(localStorage.getItem('level'))||1;
+ if(xp>=100){ level++; xp-=100; }
+ localStorage.setItem('xp',xp);
+ localStorage.setItem('level',level);
+
+ // streak
+ let streak=parseInt(localStorage.getItem('streak'))||0;
+ if(completed>=5 && last!==today){ streak++; }
+ localStorage.setItem('streak',streak);
+ localStorage.setItem('last',today);
+
+ // boss fight
+ let boss=parseInt(localStorage.getItem('boss'))||35;
+ boss-=completed;
+ if(boss<=0){ boss=35; alert('Boss Defeated! Reward Yourself 🔥'); }
+ localStorage.setItem('boss',boss);
+
+ updateUI();
+}
+
+function updateUI(){
+ let xp=localStorage.getItem('xp')||0;
+ let level=localStorage.getItem('level')||1;
+ let streak=localStorage.getItem('streak')||0;
+ let boss=localStorage.getItem('boss')||35;
+
+ document.getElementById('xp').innerText=xp;
+ document.getElementById('level').innerText=level;
+ document.getElementById('progress').style.width=xp+'%';
+ document.getElementById('streak').innerText=streak+' Days';
+ document.getElementById('boss').innerText=boss;
+
+ updateRank(level);
+}
+
+function updateRank(level){
+ let rank='E Rank';
+ if(level>=10) rank='S Rank';
+ else if(level>=7) rank='A Rank';
+ else if(level>=5) rank='B Rank';
+ else if(level>=3) rank='C Rank';
+ document.getElementById('rank').innerText=rank;
+}
+
+window.onload=function(){ updateUI(); }
+
+// basic PWA
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register(URL.createObjectURL(new Blob(["self.addEventListener('fetch',()=>{})"],{type:'text/javascript'})));
+}
+</script>
+
+</body>
+</html>
